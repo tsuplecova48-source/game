@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Подаркоград</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#141a2b;--card:#212a42;--line:#2f3a58;--text:#eef1ff;--dim:#8e98b8;--acc:#6c7cff;--gold:#ffcf4a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font:15px/1.4 system-ui,sans-serif;padding:0 16px 90px;max-width:480px;margin:auto;user-select:none}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+header b{font-size:18px}.bal{background:var(--card);padding:6px 12px;border-radius:20px;color:var(--gold);font-weight:700}
+h2{font-size:17px;margin:6px 0 10px}p.dim,.dim{color:var(--dim);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{border:0;border-radius:14px;background:var(--card);color:var(--text);padding:10px 4px;text-align:center;font:inherit;cursor:pointer;position:relative;outline:2px solid transparent}
+.tile.sel{outline-color:var(--gold)}.tile .e{font-size:42px;display:block;line-height:1.3}.tile small{display:block;font-size:11px}
+.tile .tag{position:absolute;top:4px;right:6px;font-size:10px;opacity:.85}
+button.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--acc);color:#fff;font:600 15px system-ui;padding:13px;margin-top:8px;cursor:pointer}
+button.btn.alt{background:var(--line)}button:disabled{opacity:.45}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#1b2236;border-top:1px solid var(--line);padding:6px 0 max(8px,env(safe-area-inset-bottom));z-index:2}
+nav button{flex:1;background:none;border:0;color:var(--dim);font:11px system-ui}nav button span{display:block;font-size:22px}nav button.on{color:var(--text)}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+#box{background:var(--card);border-radius:18px;padding:16px;width:100%;max-width:380px;max-height:90vh;overflow:auto;text-align:center}
+#box table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}#box td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.hero{border-radius:14px;padding:18px;font-size:80px;line-height:1.2;background:var(--line)}
+.row{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+#toast{position:fixed;top:10px;left:16px;right:16px;background:#2f3a58;border-radius:12px;padding:10px;text-align:center;display:none;z-index:9}
+.cells{display:grid;gap:6px;margin:10px 0}.cells button{aspect-ratio:1;border:0;border-radius:10px;background:var(--line);color:var(--text);font-size:26px}
+canvas{width:100%;border-radius:12px;background:#27406b;touch-action:none}
+.conf{position:fixed;top:-10px;width:7px;height:11px;z-index:8;animation:fall 1.6s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
+</style>
+</head>
+<body>
+<header><b>🎁 Подаркоград</b><div class="bal">✨ <span id="bal"></span></div></header>
+<main id="view"></main>
+<nav id="nav"></nav>
+<div id="modal"><div id="box"></div></div>
+<div id="toast"></div>
+<script>
+const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+
+/* ===== Настройки игры: меняйте под себя ===== */
+const GIFTS = [ // значок, название, цена, тираж
+  ['🍩','Пончик',300,20000],['🍭','Леденец',450,15000],['🧁','Кекс',700,13000],
+  ['🧸','Мишка',999,9000],['🎩','Цилиндр',1500,6000],['🔮','Шар судьбы',2500,4000],
+  ['🚀','Ракета',4000,2000],['🐉','Дракончик',8000,900],['👑','Корона',20000,300]];
+const MODELS = [['Обычная',55,1],['Карамельная',25,1.3],['Неоновая',13,1.8],['Ледяная',5,3],['Золотая',2,6]]; // имя, шанс %, множитель
+const BACKS  = [['Малина','#b3446c',40,1],['Мята','#2f8f7a',30,1.05],['Океан','#2f6fb3',18,1.15],['Закат','#c7702f',9,1.4],['Оникс','#15151b',3,2.2]];
+const SIGNS  = [['✦',50,1],['❄',30,1.05],['♥',14,1.2],['☾',5,1.5],['♛',1,2.5]];
+const UPGRADE = 25, FEE = .2, LIMIT = 10000, WINDOW = 2*3600e3; // лимит заработка с одной мини-игры за 2 часа
+
+/* ===== Сохранение ===== */
+const fresh = () => ({bal:1500,inv:[],uid:1,issued:{},lim:{},log:[]});
+let S = fresh();
+const cloud = tg?.isVersionAtLeast?.('6.9') ? tg.CloudStorage : null;
+function save(){
+  S.t = Date.now(); const s = JSON.stringify(S);
+  try{localStorage.setItem('pg',s)}catch(e){}
+  if(cloud){ const parts = s.match(/[\s\S]{1,4000}/g);
+    parts.forEach((p,i)=>cloud.setItem('p'+i,p)); cloud.setItem('n',String(parts.length)); }
+}
+async function load(){
+  let a=null,b=null;
+  try{a=JSON.parse(localStorage.getItem('pg'))}catch(e){}
+  if(cloud) b = await new Promise(res=>{ const stop=setTimeout(()=>res(null),3000);
+    cloud.getItem('n',(e,n)=>{ if(!+n){clearTimeout(stop);return res(null)}
+      cloud.getItems([...Array(+n)].map((_,i)=>'p'+i),(e,v)=>{clearTimeout(stop);
+        try{res(JSON.parse([...Array(+n)].map((_,i)=>v['p'+i]).join('')))}catch(x){res(null)}})})});
+  S = [a,b].filter(Boolean).sort((x,y)=>y.t-x.t)[0] || S;
+}
+
+/* ===== Помощники ===== */
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('ru-RU');
+const rnd = n => Math.floor(Math.random()*n);
+const pick = (list,w) => { let r=Math.random()*100; for(let i=0;i<list.length;i++){ if((r-=list[i][w])<0) return i } return 0 };
+const value = g => g.m===undefined ? GIFTS[g.k][2] : Math.round((GIFTS[g.k][2]+UPGRADE)*MODELS[g.m][2]*BACKS[g.b][3]*SIGNS[g.s][2]*.65);
+const title = g => `${GIFTS[g.k][1]} #${g.n}`;
+let timer;
+function toast(t){ $('toast').textContent=t; $('toast').style.display='block'; clearTimeout(timer); timer=setTimeout(()=>$('toast').style.display='none',2500) }
+function log(t){ S.log.unshift(t); S.log.length=Math.min(S.log.length,30) }
+function confetti(){ for(let i=0;i<60;i++){ const c=document.createElement('i'); c.className='conf';
+  c.style.cssText=`left:${rnd(100)}%;background:hsl(${rnd(360)} 90% 65%);animation-delay:${Math.random()*.5}s`;
+  document.body.append(c); setTimeout(()=>c.remove(),2500) } }
+let stopGame = null;
+function close_(){ stopGame?.(); stopGame=null; $('modal').style.display='none'; render() }
+function modal(html){ $('box').innerHTML = html+'<button class="btn alt" onclick="close_()">Закрыть</button>'; $('modal').style.display='flex' }
+function refresh(){ $('bal').textContent = fmt(S.bal) }
+
+function tile(g,onclick,sel){
+  const up = g.m!==undefined, sale = g.sale ? `<small>🏷 ${fmt(g.sale.price)}</small>` : '';
+  return `<button class="tile ${sel?'sel':''}" style="${up?'background:'+BACKS[g.b][1]:''}" onclick="${onclick}">
+   ${up?`<span class="tag">${SIGNS[g.s][0]}</span>`:''}<span class="e" style="${up&&g.m?`filter:drop-shadow(0 0 ${3+g.m*3}px ${['','#ff9d5c','#5cffb0','#8fe3ff','#ffd84a'][g.m]})`:''}">${GIFTS[g.k][0]}</span>
+   <small>${title(g)}</small><small>✨ ${fmt(value(g))}</small>${sale}</button>`;
+}
+
+/* ===== Магазин и подарки ===== */
+function mint(k){ S.issued[k] ??= rnd(GIFTS[k][3]*.6); const g={id:S.uid++,k,n:++S.issued[k]}; S.inv.unshift(g); return g }
+function buy(k){
+  const [, , price, supply] = GIFTS[k];
+  if(S.bal<price) return toast('Не хватает искр. Загляните в «Заработок»');
+  if((S.issued[k]??0)>=supply) return toast('Тираж распродан');
+  S.bal-=price; const g=mint(k); save(); refresh(); open_(g.id);
+}
+function open_(id){
+  const g=S.inv.find(x=>x.id===id); if(!g) return close_();
+  const up=g.m!==undefined;
+  let h=`<div class="hero" style="${up?'background:'+BACKS[g.b][1]:''}">${GIFTS[g.k][0]}</div><h2>${title(g)}</h2>`;
+  if(up) h+=`<table><tr><td>Модель</td><td>${MODELS[g.m][0]} · ${MODELS[g.m][1]}%</td></tr><tr><td>Узор</td><td>${SIGNS[g.s][0]} · ${SIGNS[g.s][1]}%</td></tr>
+    <tr><td>Фон</td><td>${BACKS[g.b][0]} · ${BACKS[g.b][2]}%</td></tr><tr><td>Ценность</td><td>✨ ${fmt(value(g))}</td></tr></table>`;
+  if(g.sale) h+=`<p class="dim">На рынке за ✨ ${fmt(g.sale.price)}</p><button class="btn alt" onclick="unlist(${id})">Снять с продажи</button>`;
+  else{
+    if(!up) h+=`<button class="btn" onclick="upgrade(${id})">Улучшить за ✨ ${UPGRADE}</button>`;
+    h+=`<button class="btn" onclick="sellNow(${id})">Продать сразу за ✨ ${fmt(value(g)*(1-FEE))}</button>
+      <p class="dim" style="margin-top:10px">Или выставить на рынок (чем дороже, тем дольше ждать):</p>
+      <div class="grid">${[1,1.1,1.2].map(x=>`<button class="btn alt" onclick="list(${id},${x})">✨ ${fmt(value(g)*x)}</button>`).join('')}</div>`;
+  }
+  modal(h);
+}
+function upgrade(id){
+  const g=S.inv.find(x=>x.id===id);
+  if(S.bal<UPGRADE) return toast('Не хватает искр');
+  S.bal-=UPGRADE; g.m=pick(MODELS,1); g.b=pick(BACKS,2); g.s=pick(SIGNS,1);
+  save(); refresh(); confetti(); open_(id);
+}
+const remove = id => S.inv = S.inv.filter(x=>x.id!==id);
+function sellNow(id){ const g=S.inv.find(x=>x.id===id); const p=Math.round(value(g)*(1-FEE)); S.bal+=p; remove(id); log(`Вы продали ${title(g)} за ✨ ${fmt(p)}`); save(); close_() }
+function list(id,x){ const g=S.inv.find(x=>x.id===id); g.sale={price:Math.round(value(g)*x), at:Date.now()+(15+rnd(30))*1000*x**5}; save(); toast('Подарок выставлен на рынок'); close_() }
+function unlist(id){ delete S.inv.find(x=>x.id===id).sale; save(); open_(id) }
+const BOTS=['pixel_cat','nord','liska','mr_waffle','yuki','tuman'];
+setInterval(()=>{ // боты-покупатели
+  const sold=S.inv.filter(g=>g.sale && g.sale.at<Date.now()); if(!sold.length) return;
+  for(const g of sold){ const p=Math.round(g.sale.price*(1-FEE)); S.bal+=p; remove(g.id);
+    const t=`${BOTS[rnd(BOTS.length)]} купил ${title(g)}: +✨ ${fmt(p)}`; log(t); toast(t) }
+  save(); refresh(); if($('modal').style.display!=='flex') render();
+},1000);
+
+/* ===== Крафт ===== */
+let chosen=[];
+const chance = gs => Math.min(90, Math.round(gs.reduce((a,g)=>a+value(g),0) / (target(gs)?.[2]||1) * 80));
+const target = gs => { const top=Math.max(...gs.map(g=>GIFTS[g.k][2])); return GIFTS.find(x=>x[2]>top) };
+function toggle(id){ chosen = chosen.includes(id) ? chosen.filter(x=>x!==id) : chosen.length<4 ? [...chosen,id] : chosen; render() }
+function craft(){
+  const gs=S.inv.filter(g=>chosen.includes(g.id)), t=target(gs), ok=Math.random()*100<chance(gs);
+  gs.forEach(g=>remove(g.id)); chosen=[];
+  if(ok){ const g=mint(GIFTS.indexOf(t)); save(); confetti(); refresh(); open_(g.id); toast('Крафт удался!') }
+  else { save(); render(); modal('<div class="hero">💨</div><h2>Не повезло</h2><p class="dim">Подарки сгорели</p>') }
+}
+
+/* ===== Заработок ===== */
+function room(game){ let l=S.lim[game]; if(!l||Date.now()-l.from>WINDOW) l=S.lim[game]={from:Date.now(),got:0}; return LIMIT-l.got }
+function reward(game,n){ n=Math.max(0,Math.min(n,room(game))); S.lim[game].got+=n; S.bal+=n; save(); refresh(); return n }
+const left = game => `<p class="dim">Доступно ещё ✨ ${fmt(room(game))} из ${fmt(LIMIT)} за 2 часа</p>`;
+function tap(){ S.bal+=1; refresh(); tg?.HapticFeedback?.impactOccurred('light'); clearTimeout(tap.t); tap.t=setTimeout(save,500) }
+
+function bird(){
+  modal(`<h2>🐦 Полёт</h2><p class="dim">Тап по полю: взмах. Пролёт: ✨ 50</p><canvas id="cv" width="300" height="360"></canvas><div id="st"></div>`);
+  const cv=$('cv'), c=cv.getContext('2d'); let y=180,v=0,x=320,gap=100+rnd(160),score=0,on=false,dead=false,last=0,raf;
+  cv.onpointerdown=()=>{ if(dead){y=180;v=0;x=320;score=0;dead=false} on=true; v=-5 };
+  function frame(t){
+    const d=Math.min(2,(t-last)/16.7||1); last=t;
+    if(on&&!dead){ v+=.28*d; y+=v*d; const prev=x; x-=2.3*d;
+      if(prev+40>=70 && x+40<70){score++; reward('bird',50)}
+      if(x<-40){x=320; gap=90+rnd(180)}
+      if(y<8||y>352||(x<84&&x+40>56&&(y-10<gap-65||y+10>gap+65))){dead=true;on=false} }
+    c.clearRect(0,0,300,360); c.fillStyle='#9fd6ff'; c.fillRect(x,0,40,gap-65); c.fillRect(x,gap+65,40,360);
+    c.font='30px serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('🐦',70,y);
+    c.fillStyle='#fff'; c.font='bold 18px system-ui'; c.fillText(dead?`Счёт ${score}. Тап: заново`:on?score:'Тап, чтобы взлететь',150,30);
+    raf=requestAnimationFrame(frame);
+  }
+  raf=requestAnimationFrame(frame); stopGame=()=>cancelAnimationFrame(raf);
+}
+
+function pairs(){
+  const d=['🍩','🍭','🧁','🧸','🎩','🔮'], a=[...d,...d].sort(()=>Math.random()-.5); let open=[],done=[],lock=false,t;
+  modal(`<h2>🃏 Найди пару</h2><p class="dim">Все 6 пар: ✨ 500</p><div class="cells" id="c" style="grid-template-columns:repeat(4,1fr)"></div><div id="st">${left('pairs')}</div>`);
+  const draw=()=>{ $('c').innerHTML=a.map((e,i)=>`<button data-i="${i}">${open.includes(i)||done.includes(i)?e:'🎁'}</button>`).join('') };
+  $('c').onclick=ev=>{ const i=+ev.target.dataset.i; if(isNaN(+ev.target.dataset.i)||lock||open.includes(i)||done.includes(i)) return;
+    open.push(i); draw(); if(open.length<2) return;
+    if(a[open[0]]===a[open[1]]){ done.push(...open); open=[]; draw();
+      if(done.length===12){ toast(`Победа! +✨ ${reward('pairs',500)}`); $('st').innerHTML='<button class="btn" onclick="pairs()">Ещё раз</button>' } }
+    else { lock=true; t=setTimeout(()=>{open=[];lock=false;draw()},700) } };
+  draw(); stopGame=()=>clearTimeout(t);
+}
+
+function mines(){
+  const bombs=new Set(); while(bombs.size<3) bombs.add(rnd(25)); let found=0,over=false;
+  modal(`<h2>💣 Мины</h2><p class="dim">Откройте 5 кристаллов, не задев 3 мины: ✨ 500</p><div class="cells" id="c" style="grid-template-columns:repeat(5,1fr)">${'<button>＋</button>'.repeat(25)}</div><div id="st">${left('mines')}</div>`);
+  const cells=[...$('c').children];
+  cells.forEach((b,i)=>b.onclick=()=>{ if(over||b.disabled) return; b.disabled=true;
+    if(bombs.has(i)){ over=true; bombs.forEach(j=>cells[j].textContent='💣') }
+    else { b.textContent='💎'; if(++found===5){ over=true; toast(`Победа! +✨ ${reward('mines',500)}`) } }
+    if(over) $('st').innerHTML='<button class="btn" onclick="mines()">Ещё раз</button>' });
+}
+
+/* ===== Экраны ===== */
+let tab='shop';
+const TABS={shop:['🛍','Магазин'],inv:['🎁','Мои'],craft:['⚒','Крафт'],earn:['✨','Заработок'],log:['🔔','Сделки']};
+const VIEWS={
+  shop:()=>`<h2>Магазин подарков</h2><div class="grid">${GIFTS.map(([e,n,p],k)=>`<button class="tile" onclick="buy(${k})"><span class="e">${e}</span><small>${n}</small><small style="color:var(--gold)">✨ ${fmt(p)}</small></button>`).join('')}</div>`,
+  inv:()=>`<h2>Мои подарки: ${S.inv.length}</h2><p class="dim">Оценка коллекции ✨ ${fmt(S.inv.reduce((a,g)=>a+value(g),0))}</p><div class="grid">${S.inv.map(g=>tile(g,`open_(${g.id})`)).join('')}</div>`,
+  craft:()=>{ const free=S.inv.filter(g=>!g.sale); chosen=chosen.filter(id=>free.some(g=>g.id===id));
+    const gs=free.filter(g=>chosen.includes(g.id)), t=gs.length&&target(gs);
+    return `<h2>Крафт</h2><p class="dim">Выберите 1–4 подарка. Шанс получить подарок дороже; при неудаче выбранные сгорают.</p>
+    <button class="btn" ${t?'':'disabled'} onclick="craft()">${t?`Создать ${t[0]} ${t[1]}: шанс ${chance(gs)}%`:'Выберите подарки'}</button><br>
+    <div class="grid">${free.map(g=>tile(g,`toggle(${g.id})`,chosen.includes(g.id))).join('')}</div>` },
+  earn:()=>`<h2>Заработок</h2><button class="btn" onclick="tap()">👆 Тапать: +✨ 1</button>
+    <button class="btn alt" onclick="bird()">🐦 Полёт</button><button class="btn alt" onclick="pairs()">🃏 Найди пару</button><button class="btn alt" onclick="mines()">💣 Мины</button>`,
+  log:()=>`<h2>Сделки</h2>${S.log.map(t=>`<div class="row">${t}</div>`).join('')||'<p class="dim">Пока пусто</p>'}`
+};
+function go(t){ tab=t; render() }
+function render(){
+  refresh(); $('view').innerHTML=VIEWS[tab]();
+  $('nav').innerHTML=Object.entries(TABS).map(([k,[i,n]])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')"><span>${i}</span>${n}</button>`).join('');
+}
+load().then(render);
+</script>
+</body>
+</html>
