@@ -470,8 +470,15 @@ function admin(){
     <button class="btn" onclick="adm('add')">Выдать искры</button><button class="btn alt" onclick="adm('set')">Установить баланс</button>
     <select id="ag">${opt(GIFTS.map(g=>g[0]+' '+g[1]))}</select><select id="am"><option value="">Без улучшения</option>${opt(MODELS.map(m=>m[0]))}</select><select id="ab">${opt(BACKS.map(b=>'Фон: '+b[0]))}</select><select id="as">${opt(SIGNS.map(z=>'Узор: '+z[0]))}</select>
     <button class="btn" onclick="adm('gift')">Выдать подарок</button>
-    <button class="btn alt" onclick="adm('limits')">Сбросить лимиты игр и колесо</button><button class="btn alt" onclick="adm('lvl')">Поднять уровень</button><button class="btn alt" onclick="adm('sell')">Купить все мои лоты сейчас</button>
+    <button class="btn alt" onclick="adm('limits')">Сбросить лимиты игр и колесо</button><input id="al" type="number" inputmode="numeric" min="1" max="100" placeholder="Уровень (сейчас ${level()})"><button class="btn" onclick="adm('lvl')">Установить уровень</button>
+    <select id="ac">${opt(CASES.map(c=>c[0]+' '+c[1]))}</select><button class="btn" onclick="admCase()">Открыть кейс бесплатно</button>
+    <select id="ad">${opt(DAILY.map((r,i)=>`День ${i+1}: ✨ ${r}${i===6?' и Кекс':''}`))}</select><button class="btn" onclick="adm('streak')">Установить день награды</button><button class="btn alt" onclick="adm('sell')">Купить все мои лоты сейчас</button>
     <button class="btn alt" onclick="adm('reset')">Сбросить весь прогресс</button>`,'Админ-панель');
+}
+function admCase(){
+  if(!isAdmin()) return;
+  const [,name,,pool]=CASES[+$('ac').value], g=mint(pool[rnd(pool.length)]);
+  log(`Из кейса выпал ${title(g)}`); save(); roll(name,pool,g);
 }
 function adm(cmd){
   if(!isAdmin()) return;
@@ -480,7 +487,8 @@ function adm(cmd){
   if(cmd==='set') S.bal=n;
   if(cmd==='gift'){ const g=mint(+$('ag').value); if($('am').value!=='') Object.assign(g,{m:+$('am').value,b:+$('ab').value,s:+$('as').value}) }
   if(cmd==='limits'){ S.lim={}; S.wheel=0 }
-  if(cmd==='lvl') S.xp=level()**2*100;
+  if(cmd==='lvl'){ const L=Math.floor(+$('al').value); if(!(L>=1&&L<=100)) return toast('Уровень от 1 до 100'); S.xp=(L-1)**2*100 }
+  if(cmd==='streak') S.daily={last:day(-1),streak:+$('ad').value}; // сегодня можно забрать выбранный день
   if(cmd==='sell') S.inv.forEach(g=>{ if(g.sale) g.sale.at=0 });
   if(cmd==='reset'){ if(!confirm('Стереть весь прогресс?')) return; S=fresh(); norm() }
   save(); refresh(); render(); toast('Готово');
