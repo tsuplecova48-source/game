@@ -45,6 +45,18 @@ header b small{display:block;font:12px system-ui;color:var(--dim)}
 .acts{display:flex;gap:6px}.acts button{flex:1;border:0;border-radius:10px;padding:8px 2px;background:var(--line);color:var(--text);font:12px system-ui}
 .head{margin:0 -16px 12px;padding:20px;text-align:center;background:linear-gradient(#3f9fc4,#2b6f98)}.head .ava{margin:auto;width:84px;height:84px;font-size:44px}
 .li{display:flex;gap:10px;text-align:left;margin:10px 0;font-size:13px}.li b{display:block;font-size:14px}
+svg.g{width:1em;height:1em;display:inline-block;vertical-align:middle}
+.tile .e{font-size:62px;line-height:1.1}.hero{font-size:130px}.msg svg.g{display:block;font-size:64px;margin:4px 0}
+body{padding:0 10px 20px 70px;background-color:#0f1626}
+header{margin:0 -10px 0 -10px;background:#19233a;border-bottom:1px solid #26324f}
+nav{top:0;right:auto;width:60px;flex-direction:column;justify-content:flex-start;gap:6px;border:0;border-right:1px solid #26324f;background:#131c30;padding-top:10px}
+nav button{flex:none;padding:7px 0;font-size:10px}nav button span{font-size:21px}nav button.on{color:#7d9cff;background:#223052}
+main{padding-top:8px}
+.chat{padding:9px 6px;border:0;border-radius:10px}.chat:active{background:#2b4273}
+.feed{min-height:calc(100vh - 90px);margin:-8px -10px -20px;padding:10px;background-image:radial-gradient(#ffffff12 1.5px,transparent 2px),radial-gradient(#ffffff0c 1px,transparent 2px);background-size:34px 34px,21px 21px}
+.msg{background:#1d2842;margin:8px 10px 0}.msg button{background:#2c3a5e;margin:6px 0 0}
+#box{background:#212c46;padding:12px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;text-align:left}.top b{flex:1}.top span{font-size:20px;color:var(--dim);cursor:pointer;padding:0 4px}
+.cells button{background:#324268}button.btn{background:#4d6bab}
 </style>
 </head>
 <body>
@@ -65,6 +77,25 @@ const MODELS = [['Обычная',55,1],['Карамельная',25,1.3],['Не
 const BACKS  = [['Малина','#b3446c',40,1],['Мята','#2f8f7a',30,1.05],['Океан','#2f6fb3',18,1.15],['Закат','#c7702f',9,1.4],['Оникс','#15151b',3,2.2]];
 const SIGNS  = [['✦',50,1],['❄',30,1.05],['♥',14,1.2],['☾',5,1.5],['♛',1,2.5]];
 const UPGRADE = 25, FEE = .2, LIMIT = 10000, WINDOW = 2*3600e3; // лимит заработка с одной мини-игры за 2 часа
+
+/* ===== Рисунки подарков ===== */
+const PAL=[null,['#ffb45c','#c9702a'],['#4dffb4','#12a86c'],['#a8ecff','#4aa9d9'],['#ffe27a','#d39a10']];
+function pic(k,m=0){
+  const base=[['#ff86b5','#d94f86'],['#ff5d6c','#c92f48'],['#ff9ecb','#d9609a'],['#c98a58','#955c34'],['#4a4f78','#2b2f50'],['#b28bff','#7650d6'],['#eef2ff','#a9b4d6'],['#6fd66a','#379a45'],['#ffd54a','#d69a12']];
+  const [a,b]=PAL[m]||base[k], o='stroke="#00000040" stroke-width="2" stroke-linejoin="round"';
+  const eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#1b1b2b"/><circle cx="${x+1.5}" cy="${y-1.5}" r="1.5" fill="#fff"/>`;
+  const art=[
+   `<circle cx="50" cy="52" r="38" fill="#e6a85c" ${o}/><path d="M14 48C14 25 31 14 50 14s36 11 36 34c-6 8-11-2-18 6s-12-2-19 5-11-4-18 1-11-7-17-12z" fill="${a}"/><circle cx="50" cy="50" r="12" fill="#6b4423" stroke="${b}" stroke-width="3"/><path d="M27 35l7 3M60 24l4 6M72 43l7-2M38 23l2 7M24 49l6-3" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+   `<rect x="46" y="58" width="8" height="38" rx="4" fill="#f4e4c8" ${o}/><circle cx="50" cy="40" r="33" fill="${a}" ${o}/><path d="M50 40c0-7 11-7 11 2 0 12-22 13-22-3 0-18 34-19 34 3 0 27-48 27-46-6" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M50 70l-16-7v15zM50 70l16-7v15z" fill="${b}"/>`,
+   `<path d="M22 56h56l-8 38H30z" fill="${b}" ${o}/><path d="M36 60l3 30M50 60v30M64 60l-3 30" stroke="#0003" stroke-width="3"/><path d="M18 58c-8-16 8-22 14-19-4-18 16-18 18-14 2-14 24-7 18 10 14-5 24 14 12 23z" fill="${a}" ${o}/><circle cx="52" cy="17" r="9" fill="#e8334f" ${o}/>`,
+   `<g fill="${a}" ${o}><circle cx="28" cy="22" r="13"/><circle cx="72" cy="22" r="13"/><ellipse cx="22" cy="66" rx="11" ry="15"/><ellipse cx="78" cy="66" rx="11" ry="15"/><ellipse cx="50" cy="72" rx="26" ry="23"/><circle cx="50" cy="39" r="28"/></g><ellipse cx="50" cy="49" rx="14" ry="11" fill="#f6dcb8"/><ellipse cx="50" cy="45" rx="6" ry="4" fill="#3a2418"/><ellipse cx="50" cy="78" rx="14" ry="13" fill="#f6dcb8"/>${eye(39,35)}${eye(61,35)}`,
+   `<ellipse cx="50" cy="80" rx="44" ry="11" fill="${b}" ${o}/><path d="M25 18h50l-4 62c-12 7-30 7-42 0z" fill="${a}" ${o}/><ellipse cx="50" cy="18" rx="25" ry="7" fill="${b}"/><path d="M28 62c12 6 32 6 44 0l-1 13c-12 6-30 6-42 0z" fill="#e8455f"/>`,
+   `<path d="M24 78h52l8 17H16z" fill="#c99a3a" ${o}/><circle cx="50" cy="46" r="37" fill="${a}" ${o}/><path d="M26 40c2-13 12-21 24-22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/><path d="M58 38l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fff"/><circle cx="36" cy="60" r="3" fill="#fff"/>`,
+   `<g transform="rotate(35 50 50)"><path d="M39 72q11 34 22 0z" fill="#ff9a2f"/><path d="M34 50L18 76l18-5zM66 50l16 26-18-5z" fill="#e8455f" ${o}/><path d="M50 4c20 17 22 45 13 70H37C28 49 30 21 50 4z" fill="${a}" ${o}/><circle cx="50" cy="37" r="10" fill="#5cc8ff" stroke="${b}" stroke-width="4"/></g>`,
+   `<path d="M30 30L17 8l24 14zM70 30L83 8 59 22z" fill="#ffe2a8" ${o}/><path d="M18 62L3 42l24 5zM82 62l15-20-24 5z" fill="${b}" ${o}/><ellipse cx="50" cy="52" rx="34" ry="32" fill="${a}" ${o}/><ellipse cx="50" cy="73" rx="24" ry="18" fill="${a}" ${o}/><circle cx="43" cy="69" r="3" fill="${b}"/><circle cx="57" cy="69" r="3" fill="${b}"/><path d="M39 80q11 8 22 0" fill="none" stroke="#1b1b2b" stroke-width="3"/>${eye(36,45)}${eye(64,45)}`,
+   `<path d="M12 78L6 25l25 22 19-34 19 34 25-22-6 53z" fill="${a}" ${o}/><rect x="12" y="76" width="76" height="14" rx="4" fill="${b}" ${o}/><g fill="#ff4d6d" ${o}><circle cx="6" cy="25" r="5"/><circle cx="50" cy="13" r="6"/><circle cx="94" cy="25" r="5"/><circle cx="50" cy="60" r="8"/></g><circle cx="29" cy="64" r="5" fill="#5cc8ff"/><circle cx="71" cy="64" r="5" fill="#5cc8ff"/>`];
+  return `<svg class="g" viewBox="0 0 100 100">${art[k]}</svg>`;
+}
 
 /* ===== Сохранение ===== */
 const fresh = () => ({bal:1500,inv:[],uid:1,issued:{},lim:{},log:[]});
@@ -101,16 +132,16 @@ function confetti(){ for(let i=0;i<60;i++){ const c=document.createElement('i');
   document.body.append(c); setTimeout(()=>c.remove(),2500) } }
 let stopGame = null;
 function close_(){ stopGame?.(); stopGame=null; $('modal').style.display='none'; render() }
-function modal(html){ $('box').innerHTML = html+'<button class="btn alt" onclick="close_()">Закрыть</button>'; $('modal').style.display='flex' }
+function modal(html,name='Подарок'){ $('box').innerHTML = `<div class="top"><span onclick="close_()">←</span><b>${name}</b><span onclick="close_()">✕</span></div>`+html; $('modal').style.display='flex' }
 function refresh(){ $('bal').textContent = fmt(S.bal) }
 
 const COLORS=['#8a5a9e','#c2577a','#4a7fc1','#3f9a86','#b0702f','#5a64a8','#2f7f9f','#3f8a52','#a8812c'];
 const bg = g => g.m===undefined ? COLORS[g.k] : BACKS[g.b][1];
 const glow = g => g.m ? `filter:drop-shadow(0 0 ${3+g.m*3}px ${['','#ff9d5c','#5cffb0','#8fe3ff','#ffd84a'][g.m]})` : '';
-const art = (g,big) => big ? `<div class="hero" style="background:radial-gradient(circle,#ffffff40,transparent 70%),${bg(g)}"><div class="pattern">${`<i>${g.m===undefined?'✦':SIGNS[g.s][0]}</i>`.repeat(24)}</div><span style="display:inline-block;${glow(g)}">${GIFTS[g.k][0]}</span></div>` : '';
+const art = (g,big) => big ? `<div class="hero" style="background:radial-gradient(circle,#ffffff40,transparent 70%),${bg(g)}"><div class="pattern">${`<i>${g.m===undefined?'✦':SIGNS[g.s][0]}</i>`.repeat(24)}</div><span style="display:inline-block;${glow(g)}">${pic(g.k,g.m)}</span></div>` : '';
 function tile(g,onclick,sel){
   return `<button class="tile ${sel?'sel':''}" style="background:radial-gradient(circle at 50% 35%,#ffffff45,transparent 65%),${bg(g)}" onclick="${onclick}">
-   ${g.m!==undefined?`<span class="ribbon">#${g.n}</span>`:''}<span class="e" style="${glow(g)}">${GIFTS[g.k][0]}</span>
+   ${g.m!==undefined?`<span class="ribbon">#${g.n}</span>`:''}<span class="e" style="${glow(g)}">${pic(g.k,g.m)}</span>
    <small>${GIFTS[g.k][1]}</small><span class="price">${g.sale?'🏷 '+fmt(g.sale.price):'✨ '+fmt(value(g))}</span></button>`;
 }
 
@@ -183,7 +214,7 @@ const left = game => `<p class="dim">Доступно ещё ✨ ${fmt(room(game
 function tap(){ S.bal+=1; refresh(); tg?.HapticFeedback?.impactOccurred('light'); clearTimeout(tap.t); tap.t=setTimeout(save,500) }
 
 function bird(){
-  modal(`<h2>🐦 Полёт</h2><p class="dim">Тап по полю: взмах. Пролёт: ✨ 50</p><canvas id="cv" width="300" height="360"></canvas><div id="st"></div>`);
+  modal(`<h2>🐦 Полёт</h2><p class="dim">Тап по полю: взмах. Пролёт: ✨ 50</p><canvas id="cv" width="300" height="360"></canvas><div id="st"></div>`,'Полярный полёт');
   const cv=$('cv'), c=cv.getContext('2d'); let y=180,v=0,x=320,gap=100+rnd(160),score=0,on=false,dead=false,last=0,raf;
   cv.onpointerdown=()=>{ if(dead){y=180;v=0;x=320;score=0;dead=false} on=true; v=-5 };
   function frame(t){
@@ -202,7 +233,7 @@ function bird(){
 
 function pairs(){
   const d=['🍩','🍭','🧁','🧸','🎩','🔮'], a=[...d,...d].sort(()=>Math.random()-.5); let open=[],done=[],lock=false,t;
-  modal(`<h2>🃏 Найди пару</h2><p class="dim">Все 6 пар: ✨ 500</p><div class="cells" id="c" style="grid-template-columns:repeat(4,1fr)"></div><div id="st">${left('pairs')}</div>`);
+  modal(`<h2>🃏 Найди пару</h2><p class="dim">Все 6 пар: ✨ 500</p><div class="cells" id="c" style="grid-template-columns:repeat(4,1fr)"></div><div id="st">${left('pairs')}</div>`,'Найди пару');
   const draw=()=>{ $('c').innerHTML=a.map((e,i)=>`<button data-i="${i}">${open.includes(i)||done.includes(i)?e:'🎁'}</button>`).join('') };
   $('c').onclick=ev=>{ const i=+ev.target.dataset.i; if(isNaN(+ev.target.dataset.i)||lock||open.includes(i)||done.includes(i)) return;
     open.push(i); draw(); if(open.length<2) return;
@@ -214,7 +245,7 @@ function pairs(){
 
 function mines(){
   const bombs=new Set(); while(bombs.size<3) bombs.add(rnd(25)); let found=0,over=false;
-  modal(`<h2>💣 Мины</h2><p class="dim">Откройте 5 кристаллов, не задев 3 мины: ✨ 500</p><div class="cells" id="c" style="grid-template-columns:repeat(5,1fr)">${'<button>＋</button>'.repeat(25)}</div><div id="st">${left('mines')}</div>`);
+  modal(`<h2>💣 Мины</h2><p class="dim">Откройте 5 кристаллов, не задев 3 мины: ✨ 500</p><div class="cells" id="c" style="grid-template-columns:repeat(5,1fr)">${'<button>＋</button>'.repeat(25)}</div><div id="st">${left('mines')}</div>`,'Мины');
   const cells=[...$('c').children];
   cells.forEach((b,i)=>b.onclick=()=>{ if(over||b.disabled) return; b.disabled=true;
     if(bombs.has(i)){ over=true; bombs.forEach(j=>cells[j].textContent='💣') }
@@ -235,15 +266,16 @@ function newOffer(){ const k=rnd(6); offers.unshift({k,who:BOTS[rnd(BOTS.length)
 for(let i=0;i<5;i++) newOffer();
 function take(i){ const o=offers[i]; if(S.bal<o.price) return toast('Не хватает искр'); S.bal-=o.price; const g=mint(o.k); offers.splice(i,1); log(`Вы купили ${title(g)} у ${o.who} за ✨ ${fmt(o.price)}`); save(); render(); open_(g.id) }
 const row = (id,icon,name,last) => `<button class="chat" onclick="chat='${id}';render()"><div class="ava">${icon}</div><div><b>${name}</b><small>${last}</small></div></button>`;
+const buyer = n => modal(`<div class="head" style="margin:0 0 8px"><div class="ava">🐱</div><h2>${n}</h2>бот-покупатель</div><div class="grid">${[0,1,2,3,4,5].map(k=>`<div class="tile" style="background:${COLORS[k]}"><span class="e">${pic(k,(n.length+k)%5)}</span></div>`).join('')}</div>`,'Профиль');
 const CHATS={
-  service:['Подаркоград ✔️',()=>S.log.map(t=>`<div class="msg">${t}</div>`).join('')||'<div class="msg">Здесь появятся ваши сделки. Выставите подарок на маркет!</div>'],
-  trade:['Торговый чат',()=>offers.map((o,i)=>`<div class="msg"><b>${o.who}</b><br>Продаю ${GIFTS[o.k][0]} ${GIFTS[o.k][1]} за ✨ ${fmt(o.price)}<button onclick="take(${i})">Купить</button></div>`).join('')],
+  service:['Подаркоград ✔️',()=>S.log.map(t=>`<div class="msg">${t}</div>${/ купил /.test(t)?`<div class="msg"><button onclick="buyer('${t.split(' ')[0]}')">Профиль покупателя</button></div>`:''}`).join('')||'<div class="msg">Здесь появятся ваши сделки. Выставите подарок на маркет!</div>'],
+  trade:['Торговый чат',()=>offers.map((o,i)=>`<div class="msg"><b>${o.who}</b><br>${pic(o.k)}Продаю ${GIFTS[o.k][1]} за ✨ ${fmt(o.price)}<button onclick="take(${i})">Купить</button></div>`).join('')],
   help:['Обучение',()=>['Купите подарок в Маркете.','Откройте его и нажмите «Улучшить».','Редкий подарок дороже: продайте его на маркете.','Искры зарабатываются в мини-играх.'].map((t,i)=>`<div class="msg">${i+1}. ${t}</div>`).join('')]
 };
 const VIEWS={
-  chats:()=>chat?CHATS[chat][1]():`<div>${row('profile','🙂',me(),'Мой профиль')}${row('service','🎁','Подаркоград ✔️',S.log[0]||'Добро пожаловать!')}${row('trade','🤝','Торговый чат',offers[0]?`${offers[0].who}: продаю ${GIFTS[offers[0].k][1]}`:'Пока тихо')}${row('help','🎓','Обучение','Как заработать искры')}</div>`,
+  chats:()=>chat?`<div class="feed">${CHATS[chat][1]()}</div>`:`<div>${row('profile','🙂',me(),'Мой профиль')}${row('service','🎁','Подаркоград ✔️',S.log[0]||'Добро пожаловать!')}${row('trade','🤝','Торговый чат',offers[0]?`${offers[0].who}: продаю ${GIFTS[offers[0].k][1]}`:'Пока тихо')}${row('help','🎓','Обучение','Как заработать искры')}</div>`,
   inv:()=>`<h2>Мои подарки: ${S.inv.length}</h2><button class="btn alt" onclick="tab='craft';render()">⚒ Крафт</button><br><div class="grid">${S.inv.map(g=>tile(g,`open_(${g.id})`)).join('')}</div>`,
-  market:()=>`<h2>Магазин подарков</h2><div class="grid">${GIFTS.map(([e,n,p],k)=>`<button class="tile" style="background:radial-gradient(circle at 50% 35%,#ffffff45,transparent 65%),${COLORS[k]}" onclick="buy(${k})"><span class="e">${e}</span><small>${n}</small><span class="price">✨ ${fmt(p)}</span></button>`).join('')}</div>`,
+  market:()=>`<h2>Магазин подарков</h2><div class="grid">${GIFTS.map(([e,n,p],k)=>`<button class="tile" style="background:radial-gradient(circle at 50% 35%,#ffffff45,transparent 65%),${COLORS[k]}" onclick="buy(${k})"><span class="e">${pic(k)}</span><small>${n}</small><span class="price">✨ ${fmt(p)}</span></button>`).join('')}</div>`,
   cases:()=>`<h2>Кейсы</h2>${CASES.map(([e,n,p],i)=>`<button class="chat" onclick="openCase(${i})"><div class="ava">${e}</div><div><b>${n}</b><small>Открыть за ✨ ${fmt(p)}</small></div></button>`).join('')}`,
   craft:()=>{ const free=S.inv.filter(g=>!g.sale); chosen=chosen.filter(id=>free.some(g=>g.id===id));
     const gs=free.filter(g=>chosen.includes(g.id)), t=gs.length&&target(gs);
