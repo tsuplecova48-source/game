@@ -86,11 +86,22 @@ nav button.on{background:linear-gradient(180deg,#31477e,#222f52);box-shadow:inse
 .ava{box-shadow:inset 0 2px 0 #fff4,inset 0 -6px 10px #0003}.chat:nth-child(2) .ava{background:linear-gradient(135deg,#ff8fb1,#d94f86)}.chat:nth-child(3) .ava{background:linear-gradient(135deg,#5fe0b0,#1f8f77)}.chat:nth-child(4) .ava{background:linear-gradient(135deg,#ffc55c,#d9771f)}
 .msg{border:1px solid #ffffff14;box-shadow:0 4px 10px #0004}.msg svg.g{font-size:84px}
 h2{font-weight:800}
+#snd{margin-left:auto;margin-right:8px;background:none;border:0;font-size:18px}
+.reels{display:flex;gap:6px;margin-top:10px}.reels>div{flex:1;background:#0003;border:2px solid var(--line);border-radius:12px;padding:8px 2px;transition:.2s}
+.reels b{display:flex;height:48px;align-items:center;justify-content:center;font-size:32px}.reels b svg.g{font-size:46px}.reels u{width:38px;height:38px;border-radius:10px}.reels small{display:block;color:var(--dim)}.reels i{display:block;font:12px system-ui}
+.reels .stop{border-color:var(--gold);box-shadow:0 0 16px #ffcf4a80;transform:scale(1.06)}
+.roll{position:relative;overflow:hidden;margin:10px 0;padding:10px 0;background:#0004;border-radius:14px}
+.roll::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+#strip{display:flex;width:max-content}#strip>div{width:90px;margin:0 3px;flex:none;border-radius:12px;padding:8px 0;font-size:62px;line-height:1.1}#strip small{display:block;font:700 11px system-ui}
+#strip .win{outline:3px solid var(--gold);box-shadow:0 0 20px var(--gold)}
+.ny{background:linear-gradient(120deg,#1f4f8f,#7a2846);border-radius:16px;padding:14px;margin-bottom:8px;border:1px solid #ffffff30}.ny b,.ny small{display:block}
+.snow{position:fixed;top:-14px;color:#fff;opacity:.45;pointer-events:none;z-index:1;animation:fall linear infinite}
+#box input,#box select{width:100%;margin-top:8px;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0003;color:var(--text);font:16px system-ui}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
-<header><b id="hd"></b><div class="bal">✨ <span id="bal"></span></div></header>
+<header><b id="hd"></b><button id="snd" onclick="toggleSound()">🔊</button><div class="bal">✨ <span id="bal"></span></div></header>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="modal"><div id="box"></div></div>
@@ -102,7 +113,9 @@ const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
 const GIFTS = [ // значок, название, цена, тираж
   ['🍩','Пончик',300,20000],['🍭','Леденец',450,15000],['🧁','Кекс',700,13000],
   ['🧸','Мишка',999,9000],['🎩','Цилиндр',1500,6000],['🔮','Шар судьбы',2500,4000],
-  ['🚀','Ракета',4000,2000],['🐉','Дракончик',8000,900],['👑','Корона',20000,300]];
+  ['🚀','Ракета',4000,2000],['🐉','Дракончик',8000,900],['👑','Корона',20000,300],
+  ['🍊','Мандарин',350,2027],['🔴','Ёлочный шар',900,2027],['⛄','Снеговик',2200,2027],['🎄','Ёлка',5000,2027]];
+const NY=9; // с этого номера начинается новогодняя коллекция
 const MODELS = [['Обычная',55,1],['Карамельная',25,1.3],['Неоновая',13,1.8],['Ледяная',5,3],['Золотая',2,6]]; // имя, шанс %, множитель
 const BACKS  = [['Малина','#b3446c',40,1],['Мята','#2f8f7a',30,1.05],['Океан','#2f6fb3',18,1.15],['Закат','#c7702f',9,1.4],['Оникс','#15151b',3,2.2]];
 const SIGNS  = [['✦',50,1],['❄',30,1.05],['♥',14,1.2],['☾',5,1.5],['♛',1,2.5]];
@@ -117,7 +130,7 @@ function G(c){ // объёмный градиент из одного цвета
   return `url(#${id})`;
 }
 function pic(k,m=0){
-  const base=[['#ff7fb4','#d94f86'],['#ff4d66','#b81f3d'],['#ff9ccc','#c94d8c'],['#c88753','#8a4f28'],['#484f86','#23274a'],['#a87bff','#5b34c2'],['#e4eafc','#8f9cc4'],['#5fd062','#278a3c'],['#ffcc33','#b57d08']];
+  const base=[['#ff7fb4','#d94f86'],['#ff4d66','#b81f3d'],['#ff9ccc','#c94d8c'],['#c88753','#8a4f28'],['#484f86','#23274a'],['#a87bff','#5b34c2'],['#e4eafc','#8f9cc4'],['#5fd062','#278a3c'],['#ffcc33','#b57d08'],['#ff9a1f','#3a9a3f'],['#e52d4d','#d9a530'],['#eef5ff','#e0304f'],['#2fae5b','#8a5a2b']];
   const [a,b]=PAL[m]||base[k];
   const st=c=>`stroke="${shade(c,-.5)}" stroke-width="1.4" stroke-linejoin="round"`, A=`fill="${G(a)}" ${st(a)}`, B=`fill="${G(b)}" ${st(b)}`, F=c=>`fill="${G(c)}" ${st(c)}`;
   const gl=(x,y,rx,ry,r=-30,o=.65)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${x} ${y})" fill="#fff" opacity="${o}"/>`;
@@ -142,7 +155,15 @@ function pic(k,m=0){
    // дракончик
    `<path d="M27 58Q2 45 4 25q12 9 20 6 1 12 12 15zM73 58q25-13 23-33-12 9-20 6-1 12-12 15z" ${B}/><path d="M31 27Q18 18 18 3q18 5 26 18zM69 27q13-9 13-24-18 5-26 18z" ${F('#ffdc96')}/><ellipse cx="50" cy="79" rx="25" ry="18" ${A}/><ellipse cx="50" cy="83" rx="15" ry="13" ${F('#ffe9a8')}/><path d="M39 79h22M37 85h26M41 91h18" stroke="#c99a3a" stroke-width="1.3"/><ellipse cx="50" cy="45" rx="33" ry="28" ${A}/><path d="M42 18l8-12 8 12z" ${B}/><ellipse cx="50" cy="60" rx="23" ry="15" ${A}/><ellipse cx="42" cy="56" rx="3" ry="2.2" fill="#14351c"/><ellipse cx="58" cy="56" rx="3" ry="2.2" fill="#14351c"/><path d="M37 65q13 9 26 0" fill="none" stroke="#14351c" stroke-width="2.4" stroke-linecap="round"/><path d="M42 68l3 6 3-4.5zM58 68l-3 6-3-4.5z" fill="#fff"/>${eye(35,39,7)}${eye(65,39,7)}<ellipse cx="29" cy="53" rx="5" ry="3" fill="#ff6f8f" opacity=".55"/><ellipse cx="71" cy="53" rx="5" ry="3" fill="#ff6f8f" opacity=".55"/>`+gl(38,25,10,4),
    // корона
-   `<path d="M13 74L6 27l24 22 20-35 20 35 24-22-7 47z" ${A}/><path d="M18 66l-4-27 17 17 19-31v41z" fill="#fff" opacity=".18"/><path d="M13 73q37 10 74 0l-2 16q-35 10-70 0z" ${B}/><path d="M16 74q34 9 68 0" fill="none" stroke="#fff2b0" stroke-width="2"/><circle cx="6" cy="26" r="5.5" ${F('#fff1c4')}/><circle cx="50" cy="13" r="7" ${F('#fff1c4')}/><circle cx="94" cy="26" r="5.5" ${F('#fff1c4')}/>`+gem(50,58,13,'#ff3b62')+gem(28,64,8,'#3fb6ff')+gem(72,64,8,'#3fb6ff')+gem(50,83,6,'#3dfc9a')+gem(28,82,5,'#c46bff')+gem(72,82,5,'#c46bff')+gl(23,49,3,9,-35)];
+   `<path d="M13 74L6 27l24 22 20-35 20 35 24-22-7 47z" ${A}/><path d="M18 66l-4-27 17 17 19-31v41z" fill="#fff" opacity=".18"/><path d="M13 73q37 10 74 0l-2 16q-35 10-70 0z" ${B}/><path d="M16 74q34 9 68 0" fill="none" stroke="#fff2b0" stroke-width="2"/><circle cx="6" cy="26" r="5.5" ${F('#fff1c4')}/><circle cx="50" cy="13" r="7" ${F('#fff1c4')}/><circle cx="94" cy="26" r="5.5" ${F('#fff1c4')}/>`+gem(50,58,13,'#ff3b62')+gem(28,64,8,'#3fb6ff')+gem(72,64,8,'#3fb6ff')+gem(50,83,6,'#3dfc9a')+gem(28,82,5,'#c46bff')+gem(72,82,5,'#c46bff')+gl(23,49,3,9,-35),
+   // мандарин
+   `<circle cx="50" cy="56" r="38" ${A}/>`+[[28,52],[36,72],[52,80],[68,70],[74,52],[62,40],[40,38],[50,60],[33,61],[66,58],[45,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="${shade(a,-.3)}"/>`).join('')+`<path d="M50 21q-2-9 3-15" fill="none" stroke="#6b4423" stroke-width="4" stroke-linecap="round"/><path d="M52 16Q68-1 87 11Q72 32 52 16z" ${B}/><path d="M55 16q14-6 27-4" fill="none" stroke="#b8f5a8" stroke-width="1.3"/><path d="M48 19Q31 5 18 15q13 17 30 4z" ${B}/>`+gl(32,40,11,6,-40),
+   // ёлочный шар
+   `<path d="M50 14Q50 1 60 3" fill="none" stroke="#ffd55c" stroke-width="2.5"/><circle cx="50" cy="58" r="38" ${A}/><rect x="39" y="12" width="22" height="13" rx="3" ${B}/><path d="M13 49q37 14 74 0l1 17q-38 15-76 0z" ${B}/>`+[22,36,50,64,78].map((x,i)=>`<path d="M${x} ${[57,61,63,61,57][i]-4}v10M${x-4} ${[57,61,63,61,57][i]}l8 2m0-2l-8 2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>`).join('')+`<path d="M22 78q28 14 56 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="1 7" stroke-linecap="round"/>`+gl(32,36,13,7,-40),
+   // снеговик
+   `<path d="M24 60L5 45m6 5l-7 3M76 60l19-15m-6 5l7 3" stroke="#7a4a22" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="72" r="25" ${A}/><circle cx="50" cy="38" r="20" ${A}/><path d="M29 50q21 13 42 0l2 10q-23 13-46 0z" ${B}/><path d="M60 59l11 21-11 3-6-21z" ${B}/><path d="M33 23h34l-3 6H36z" ${F('#31365c')}/><rect x="39" y="4" width="22" height="20" rx="3" ${F('#31365c')}/><rect x="39" y="17" width="22" height="5" fill="#e0304f"/>${eye(43,35,3.5)}${eye(57,35,3.5)}<path d="M49 39l20 4-19 5z" ${F('#ff8a1f')}/><circle cx="46" cy="73" r="3" fill="#2a2a3a"/><circle cx="46" cy="84" r="3" fill="#2a2a3a"/>`+gl(39,66,6,9,30),
+   // ёлка
+   `<rect x="43" y="80" width="14" height="14" rx="2" ${B}/><path d="M50 46L90 84Q50 97 10 84z" ${A}/><path d="M50 28L82 63Q50 75 18 63z" ${A}/><path d="M50 11L73 43Q50 53 27 43z" ${A}/><path d="M28 42q22 9 40-3M20 62q30 14 56-3M13 82q36 14 70-4" fill="none" stroke="#ffd55c" stroke-width="2.4" stroke-linecap="round"/>`+[[40,36,'#ff3b62'],[60,30,'#3fb6ff'],[34,56,'#3fb6ff'],[55,59,'#ff3b62'],[70,54,'#c46bff'],[28,76,'#ff3b62'],[50,79,'#3fb6ff'],[73,75,'#ffcf4a']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4.5" ${F(c)}/>`).join('')+`<path d="M50 0l3.5 8 8.5 1-6.500 6 2 8.500-7.500-4.500-7.500 4.500 2-8.500-6.500-6 8.500-1z" ${F('#ffe14d')}/>`];
   return `<svg class="g" viewBox="-3 -3 106 106">${art[k]}</svg>`;
 }
 
@@ -166,6 +187,25 @@ async function load(){
   S = [a,b].filter(Boolean).sort((x,y)=>y.t-x.t)[0] || S;
 }
 
+/* ===== Звуки и вибрация ===== */
+let audio, mute=false; try{mute=localStorage.getItem('pg_mute')==='1'}catch(e){}
+function tone(f,d=.08,type='triangle',v=.12,when=0){
+  if(mute) return;
+  try{ audio ??= new (window.AudioContext||window.webkitAudioContext)(); audio.resume();
+    const t=audio.currentTime+when, o=audio.createOscillator(), g=audio.createGain();
+    o.type=type; o.frequency.value=f; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t+d) }catch(e){}
+}
+const buzz = (k='light') => { try{ /success|error/.test(k) ? tg.HapticFeedback.notificationOccurred(k) : tg.HapticFeedback.impactOccurred(k) }catch(e){} };
+const SFX={
+  tap:()=>{tone(520,.05);buzz()}, tick:()=>{tone(900,.03,'square',.04);buzz('soft')}, stop:()=>{tone(330,.15);buzz('medium')},
+  coin:()=>{tone(988,.09,'square',.06);tone(1319,.2,'square',.06,.08);buzz('medium')},
+  win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.14,i*.09));buzz('success')},
+  lose:()=>{tone(220,.25,'sawtooth',.08);tone(147,.4,'sawtooth',.08,.15);buzz('error')}
+};
+function toggleSound(){ mute=!mute; try{localStorage.setItem('pg_mute',mute?'1':'0')}catch(e){} $('snd').textContent=mute?'🔇':'🔊'; SFX.tap() }
+document.addEventListener('click',e=>{ if(e.target.closest('nav button,.chat,.acts button,.cells button')) SFX.tap() });
+
 /* ===== Помощники ===== */
 const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('ru-RU');
@@ -176,15 +216,15 @@ const title = g => `${GIFTS[g.k][1]} #${g.n}`;
 let timer;
 function toast(t){ $('toast').textContent=t; $('toast').style.display='block'; clearTimeout(timer); timer=setTimeout(()=>$('toast').style.display='none',2500) }
 function log(t){ S.log.unshift(t); S.log.length=Math.min(S.log.length,30) }
-function confetti(){ for(let i=0;i<60;i++){ const c=document.createElement('i'); c.className='conf';
+function confetti(){ SFX.win(); for(let i=0;i<60;i++){ const c=document.createElement('i'); c.className='conf';
   c.style.cssText=`left:${rnd(100)}%;background:hsl(${rnd(360)} 90% 65%);animation-delay:${Math.random()*.5}s`;
   document.body.append(c); setTimeout(()=>c.remove(),2500) } }
 let stopGame = null;
 function close_(){ stopGame?.(); stopGame=null; $('modal').style.display='none'; render() }
-function modal(html,name='Подарок'){ $('box').innerHTML = `<div class="top"><span onclick="close_()">←</span><b>${name}</b><span onclick="close_()">✕</span></div>`+html; $('modal').style.display='flex' }
+function modal(html,name='Подарок'){ stopGame?.(); stopGame=null; $('box').innerHTML = `<div class="top"><span onclick="close_()">←</span><b>${name}</b><span onclick="close_()">✕</span></div>`+html; $('modal').style.display='flex' }
 function refresh(){ $('bal').textContent = fmt(S.bal) }
 
-const COLORS=['#8a5a9e','#c2577a','#4a7fc1','#3f9a86','#b0702f','#5a64a8','#2f7f9f','#3f8a52','#a8812c'];
+const COLORS=['#8a5a9e','#c2577a','#4a7fc1','#3f9a86','#b0702f','#5a64a8','#2f7f9f','#3f8a52','#a8812c','#3d6fb8','#274b8f','#4d86c9','#8f2f4a'];
 const bg = g => g.m===undefined ? COLORS[g.k] : BACKS[g.b][1];
 const glow = g => g.m ? `filter:drop-shadow(0 0 ${3+g.m*3}px ${['','#ff9d5c','#5cffb0','#8fe3ff','#ffd84a'][g.m]})` : '';
 const art = (g,big) => big ? `<div class="hero" style="background:radial-gradient(circle,#ffffff40,transparent 70%),${bg(g)}"><div class="pattern">${`<i>${g.m===undefined?'✦':SIGNS[g.s][0]}</i>`.repeat(24)}</div><span style="display:inline-block;${glow(g)}">${pic(g.k,g.m)}</span></div>` : '';
@@ -230,37 +270,48 @@ function upgrade(id){
   const g=S.inv.find(x=>x.id===id);
   if(S.bal<UPGRADE) return toast('Не хватает искр');
   S.bal-=UPGRADE; g.m=pick(MODELS,1); g.b=pick(BACKS,2); g.s=pick(SIGNS,1);
-  save(); refresh(); confetti(); open_(id);
+  save(); refresh(); spinUpgrade(g);
+}
+function spinUpgrade(g){ // результат уже сохранён, это только показ
+  modal(`<div class="hero" id="stage"><span id="prize"></span></div><div class="reels">${['Модель','Фон','Узор'].map((n,i)=>`<div id="r${i}"><small>${n}</small><b></b><i></i></div>`).join('')}</div>`,'Улучшение');
+  const done=[false,false,false]; let step=0;
+  const show=(m,b,z)=>{ $('prize').innerHTML=pic(g.k,m); $('stage').style.background=BACKS[b][1];
+    [[pic(g.k,m),MODELS[m][0]],[`<u style="background:${BACKS[b][1]}"></u>`,BACKS[b][0]],[SIGNS[z][0],SIGNS[z][1]+'%']].forEach(([v,n],i)=>{ $('r'+i).children[1].innerHTML=v; $('r'+i).children[2].textContent=n }) };
+  const spin=()=>{ step++; show(done[0]?g.m:step%MODELS.length, done[1]?g.b:step%BACKS.length, done[2]?g.s:step%SIGNS.length); SFX.tick() };
+  spin(); const iv=setInterval(spin,110);
+  const ts=[1500,2500,3500].map((ms,i)=>setTimeout(()=>{ done[i]=true; $('r'+i).classList.add('stop'); show(done[0]?g.m:0,done[1]?g.b:0,done[2]?g.s:0); SFX.stop() },ms));
+  ts.push(setTimeout(()=>{ clearInterval(iv); stopGame=null; open_(g.id); confetti() },4300));
+  stopGame=()=>{ clearInterval(iv); ts.forEach(clearTimeout) };
 }
 const remove = id => S.inv = S.inv.filter(x=>x.id!==id);
-function sellNow(id){ const g=S.inv.find(x=>x.id===id); const p=Math.round(value(g)*(1-FEE)); S.bal+=p; remove(id); log(`Вы продали ${title(g)} за ✨ ${fmt(p)}`); save(); close_() }
+function sellNow(id){ const g=S.inv.find(x=>x.id===id); const p=Math.round(value(g)*(1-FEE)); S.bal+=p; SFX.coin(); remove(id); log(`Вы продали ${title(g)} за ✨ ${fmt(p)}`); save(); close_() }
 function list(id,x){ const g=S.inv.find(x=>x.id===id); g.sale={price:Math.round(value(g)*x), at:Date.now()+(15+rnd(30))*1000*x**5}; save(); toast('Подарок выставлен на рынок'); close_() }
 function unlist(id){ delete S.inv.find(x=>x.id===id).sale; save(); open_(id) }
 const BOTS=['pixel_cat','nord','liska','mr_waffle','yuki','tuman'];
 setInterval(()=>{ // боты-покупатели
   const sold=S.inv.filter(g=>g.sale && g.sale.at<Date.now()); if(!sold.length) return;
   for(const g of sold){ const p=Math.round(g.sale.price*(1-FEE)); S.bal+=p; remove(g.id);
-    const t=`${BOTS[rnd(BOTS.length)]} купил ${title(g)}: +✨ ${fmt(p)}`; log(t); toast(t) }
+    const t=`${BOTS[rnd(BOTS.length)]} купил ${title(g)}: +✨ ${fmt(p)}`; log(t); toast(t); SFX.coin() }
   save(); refresh(); if($('modal').style.display!=='flex') render();
 },1000);
 
 /* ===== Крафт ===== */
 let chosen=[];
 const chance = gs => Math.min(90, Math.round(gs.reduce((a,g)=>a+value(g),0) / (target(gs)?.[2]||1) * 80));
-const target = gs => { const top=Math.max(...gs.map(g=>GIFTS[g.k][2])); return GIFTS.find(x=>x[2]>top) };
+const target = gs => { const top=Math.max(...gs.map(g=>GIFTS[g.k][2])); return GIFTS.filter(x=>x[2]>top).sort((a,b)=>a[2]-b[2])[0] };
 function toggle(id){ chosen = chosen.includes(id) ? chosen.filter(x=>x!==id) : chosen.length<4 ? [...chosen,id] : chosen; render() }
 function craft(){
   const gs=S.inv.filter(g=>chosen.includes(g.id)), t=target(gs), ok=Math.random()*100<chance(gs);
   gs.forEach(g=>remove(g.id)); chosen=[];
   if(ok){ const g=mint(GIFTS.indexOf(t)); save(); confetti(); refresh(); open_(g.id); toast('Крафт удался!') }
-  else { save(); render(); modal('<div class="hero">💨</div><h2>Не повезло</h2><p class="dim">Подарки сгорели</p>') }
+  else { SFX.lose(); save(); render(); modal('<div class="hero">💨</div><h2>Не повезло</h2><p class="dim">Подарки сгорели</p>') }
 }
 
 /* ===== Заработок ===== */
 function room(game){ let l=S.lim[game]; if(!l||Date.now()-l.from>WINDOW) l=S.lim[game]={from:Date.now(),got:0}; return LIMIT-l.got }
-function reward(game,n){ n=Math.max(0,Math.min(n,room(game))); S.lim[game].got+=n; S.bal+=n; save(); refresh(); return n }
+function reward(game,n){ n=Math.max(0,Math.min(n,room(game))); S.lim[game].got+=n; S.bal+=n; save(); refresh(); if(n) SFX.coin(); return n }
 const left = game => `<p class="dim">Доступно ещё ✨ ${fmt(room(game))} из ${fmt(LIMIT)} за 2 часа</p>`;
-function tap(){ S.bal+=1; refresh(); tg?.HapticFeedback?.impactOccurred('light'); clearTimeout(tap.t); tap.t=setTimeout(save,500) }
+function tap(){ S.bal+=1; refresh(); SFX.tap(); clearTimeout(tap.t); tap.t=setTimeout(save,500) }
 
 function bird(){
   modal(`<h2>🐦 Полёт</h2><p class="dim">Тап по полю: взмах. Пролёт: ✨ 50</p><canvas id="cv" width="300" height="360"></canvas><div id="st"></div>`,'Полярный полёт');
@@ -297,9 +348,36 @@ function mines(){
   modal(`<h2>💣 Мины</h2><p class="dim">Откройте 5 кристаллов, не задев 3 мины: ✨ 500</p><div class="cells" id="c" style="grid-template-columns:repeat(5,1fr)">${'<button>＋</button>'.repeat(25)}</div><div id="st">${left('mines')}</div>`,'Мины');
   const cells=[...$('c').children];
   cells.forEach((b,i)=>b.onclick=()=>{ if(over||b.disabled) return; b.disabled=true;
-    if(bombs.has(i)){ over=true; bombs.forEach(j=>cells[j].textContent='💣') }
+    if(bombs.has(i)){ SFX.lose(); over=true; bombs.forEach(j=>cells[j].textContent='💣') }
     else { b.textContent='💎'; if(++found===5){ over=true; toast(`Победа! +✨ ${reward('mines',500)}`) } }
     if(over) $('st').innerHTML='<button class="btn" onclick="mines()">Ещё раз</button>' });
+}
+
+/* ===== Админ-панель ===== */
+const ADMIN_IDS=[]; // сюда вписывается Telegram ID владельца
+const myId = () => tg?.initDataUnsafe?.user?.id;
+const isAdmin = () => ADMIN_IDS.includes(myId());
+function admin(){
+  if(!isAdmin()) return;
+  const opt=a=>a.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
+  modal(`<p class="dim">Действует только на вашем устройстве.</p>
+    <input id="amt" type="number" inputmode="numeric" value="10000">
+    <button class="btn" onclick="adm('add')">Выдать искры</button><button class="btn alt" onclick="adm('set')">Установить баланс</button>
+    <select id="ag">${opt(GIFTS.map(g=>g[0]+' '+g[1]))}</select><select id="am"><option value="">Без улучшения</option>${opt(MODELS.map(m=>m[0]))}</select><select id="ab">${opt(BACKS.map(b=>'Фон: '+b[0]))}</select><select id="as">${opt(SIGNS.map(z=>'Узор: '+z[0]))}</select>
+    <button class="btn" onclick="adm('gift')">Выдать подарок</button>
+    <button class="btn alt" onclick="adm('limits')">Сбросить лимиты игр</button><button class="btn alt" onclick="adm('sell')">Купить все мои лоты сейчас</button>
+    <button class="btn alt" onclick="adm('reset')">Сбросить весь прогресс</button>`,'Админ-панель');
+}
+function adm(cmd){
+  if(!isAdmin()) return;
+  const n=Math.max(0,Math.floor(+$('amt').value||0));
+  if(cmd==='add') S.bal+=n;
+  if(cmd==='set') S.bal=n;
+  if(cmd==='gift'){ const g=mint(+$('ag').value); if($('am').value!=='') Object.assign(g,{m:+$('am').value,b:+$('ab').value,s:+$('as').value}) }
+  if(cmd==='limits') S.lim={};
+  if(cmd==='sell') S.inv.forEach(g=>{ if(g.sale) g.sale.at=0 });
+  if(cmd==='reset'){ if(!confirm('Стереть весь прогресс?')) return; S=fresh() }
+  save(); refresh(); render(); toast('Готово');
 }
 
 /* ===== Экраны ===== */
@@ -311,10 +389,23 @@ const TABS={chats:[ic('<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h
   market:[ic('<path d="M4 10v10h16V10M3 10l2-6h14l2 6M10 20v-6h4v6"/><path d="M3 10q3 4 6 0 3 4 6 0 3 4 6 0"/>'),'Маркет'],
   cases:[ic('<path d="M3 8h18v12H3zM8 8V4h8v4M3 13h18M10 12v3h4v-3"/>'),'Кейсы'],
   earn:[ic('<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.5l-5.6 2.9 1.1-6.3L3 9.7l6.2-.9z"/>'),'Заработок']};
-const CASES=[['📦','Простой кейс',650,[0,0,0,1,1,2,2,3,4]],['💼','Редкий кейс',1800,[2,2,3,3,4,4,4,5,6]],['👜','Королевский кейс',6000,[4,4,4,5,5,6,6,7,8]]];
+const CASES=[['📦','Простой кейс',650,[0,0,0,1,1,2,2,3,4]],['💼','Редкий кейс',1800,[2,2,3,3,4,4,4,5,6]],['👜','Королевский кейс',6000,[4,4,4,5,5,6,6,7,8]],['🎄','Новогодний кейс',1500,[9,9,9,10,10,10,11,11,12]]];
 function openCase(i){
   const [,,price,pool]=CASES[i]; if(S.bal<price) return toast('Не хватает искр');
-  S.bal-=price; const g=mint(pool[rnd(pool.length)]); log(`Из кейса выпал ${title(g)}`); save(); refresh(); confetti(); open_(g.id);
+  S.bal-=price; const g=mint(pool[rnd(pool.length)]); log(`Из кейса выпал ${title(g)}`); save(); refresh(); roll(CASES[i][1],pool,g);
+}
+function roll(name,pool,g){
+  const N=40, WIN=33, items=[...Array(N)].map((_,i)=>i===WIN?g.k:pool[rnd(pool.length)]);
+  modal(`<div class="roll"><div id="strip">${items.map(k=>`<div style="background:${COLORS[k]}">${pic(k)}<small>${GIFTS[k][1]}</small></div>`).join('')}</div></div><p class="dim">Крутим…</p>`,name);
+  const strip=$('strip'), W=96, end=WIN*W+W/2-strip.parentElement.clientWidth/2+(Math.random()-.5)*60, T=4800;
+  let raf, t0, last=0;
+  const frame=t=>{ t0??=t; const q=Math.min(1,(t-t0)/T), x=end*(1-(1-q)**4);
+    strip.style.transform=`translateX(${-x}px)`;
+    const n=Math.floor((x+strip.parentElement.clientWidth/2)/W); if(n!==last){ last=n; SFX.tick() }
+    if(q<1) raf=requestAnimationFrame(frame);
+    else { strip.children[WIN].classList.add('win'); SFX.stop(); timer2=setTimeout(()=>{ stopGame=null; open_(g.id); confetti() },900) } };
+  let timer2; raf=requestAnimationFrame(frame);
+  stopGame=()=>{ cancelAnimationFrame(raf); clearTimeout(timer2) };
 }
 function newOffer(){ const k=rnd(6); offers.unshift({k,who:BOTS[rnd(BOTS.length)],price:Math.round(GIFTS[k][2]*(.9+Math.random()*.25))}); offers.length=Math.min(offers.length,8) }
 for(let i=0;i<5;i++) newOffer();
@@ -329,7 +420,9 @@ const CHATS={
 const VIEWS={
   chats:()=>chat?`<div class="feed">${CHATS[chat][1]()}</div>`:`<div>${row('profile','🙂',me(),'Мой профиль')}${row('service','🎁','Подаркоград ✔️',S.log[0]||'Добро пожаловать!')}${row('trade','🤝','Торговый чат',offers[0]?`${offers[0].who}: продаю ${GIFTS[offers[0].k][1]}`:'Пока тихо')}${row('help','🎓','Обучение','Как заработать искры')}</div>`,
   inv:()=>`<h2>Мои подарки: ${S.inv.length}</h2><button class="btn alt" onclick="tab='craft';render()">⚒ Крафт</button><br><div class="grid">${S.inv.map(g=>tile(g,`open_(${g.id})`)).join('')}</div>`,
-  market:()=>`<h2>Магазин подарков</h2><div class="grid">${GIFTS.map(([e,n,p],k)=>`<button class="tile" style="background:radial-gradient(circle at 50% 35%,#ffffff45,transparent 65%),${COLORS[k]}" onclick="buy(${k})"><span class="e">${pic(k)}</span><small>${n}</small><span class="price">✨ ${fmt(p)}</span></button>`).join('')}</div>`,
+  market:()=>{ const card=k=>`<button class="tile" style="background:radial-gradient(circle at 50% 35%,#ffffff45,transparent 65%),${COLORS[k]}" onclick="buy(${k})">${k>=NY?'<span class="ribbon">2027</span>':''}<span class="e">${pic(k)}</span><small>${GIFTS[k][1]}</small><span class="price">✨ ${fmt(GIFTS[k][2])}</span></button>`;
+    const all=GIFTS.map((_,k)=>k);
+    return `<div class="ny"><b>❄️ Новогодняя коллекция 2027 🎄</b><small>По 2 027 штук каждого</small></div><div class="grid ny4">${all.slice(NY).map(card).join('')}</div><h2 style="margin-top:16px">Все подарки</h2><div class="grid">${all.slice(0,NY).map(card).join('')}</div>` },
   cases:()=>`<h2>Кейсы</h2>${CASES.map(([e,n,p],i)=>`<button class="chat" onclick="openCase(${i})"><div class="ava">${e}</div><div><b>${n}</b><small>Открыть за ✨ ${fmt(p)}</small></div></button>`).join('')}`,
   craft:()=>{ const free=S.inv.filter(g=>!g.sale); chosen=chosen.filter(id=>free.some(g=>g.id===id));
     const gs=free.filter(g=>chosen.includes(g.id)), t=gs.length&&target(gs);
@@ -340,6 +433,7 @@ const VIEWS={
     <button class="btn alt" onclick="bird()">🐦 Полёт</button><button class="btn alt" onclick="pairs()">🃏 Найди пару</button><button class="btn alt" onclick="mines()">💣 Мины</button>`,
   profile:()=>{ const w=get(S.worn); return `<div class="head"><div class="ava">🙂</div><h2>${me()} ${w?GIFTS[w.k][0]:''}</h2>в сети</div>
     <div class="row">⭐ Оценка коллекции: ✨ ${fmt(S.inv.reduce((a,g)=>a+value(g),0))}<br>💰 Доступно для покупок: ✨ ${fmt(S.bal)}</div>
+    ${isAdmin()?'<button class="btn" onclick="admin()">🛠 Админ-панель</button>':''}<p class="dim" style="margin:8px 0">Ваш Telegram ID: <span style="user-select:all">${myId()||'виден только внутри Telegram'}</span></p>
     <div class="grid">${S.inv.map(g=>tile(g,`open_(${g.id})`)).join('')}</div>` }
 };
 function go(t){ tab=t; chat=null; render() }
@@ -350,6 +444,8 @@ function render(){
   $('nav').innerHTML=Object.entries(TABS).map(([k,[i,n]])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')"><span>${i}</span>${n}</button>`).join('');
 }
 setInterval(()=>{ newOffer(); if(tab==='chats' && $('modal').style.display!=='flex') render() },12000);
+if(mute) $('snd').textContent='🔇';
+for(let i=0;i<18;i++){ const f=document.createElement('i'); f.className='snow'; f.textContent='❄'; f.style.cssText=`left:${rnd(100)}%;font-size:${7+rnd(9)}px;animation-duration:${8+rnd(9)}s;animation-delay:-${rnd(12)}s`; document.body.append(f) }
 load().then(render);
 </script>
 </body>
