@@ -3,37 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>LarpGram — подарки и мини-игры</title>
+<title>Подаркоград</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#141a2b;--card:#212a42;--line:#2f3a58;--text:#eef1ff;--dim:#8e98b8;--acc:#6c7cff;--gold:#ffcf4a}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(ellipse at 50% -15%,#354675 0%,#1a2340 38%,#101728 100%);color:var(--text);font:15px/1.4 system-ui,sans-serif;padding:0 16px 90px;max-width:480px;margin:auto;user-select:none}
+body{background:var(--bg);color:var(--text);font:15px/1.4 system-ui,sans-serif;padding:0 16px 90px;max-width:480px;margin:auto;user-select:none}
 header{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
 header b{font-size:18px}.bal{background:var(--card);padding:6px 12px;border-radius:20px;color:var(--gold);font-weight:700}
 h2{font-size:17px;margin:6px 0 10px}p.dim,.dim{color:var(--dim);font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tile{border:1px solid #354263;box-shadow:0 7px 18px #080d1b55;transition:transform .15s,border-color .15s;background:linear-gradient(145deg,#293653,#1d2740);border-radius:14px;background:var(--card);color:var(--text);padding:10px 4px;text-align:center;font:inherit;cursor:pointer;position:relative;outline:2px solid transparent}
+.tile{border:0;border-radius:14px;background:var(--card);color:var(--text);padding:10px 4px;text-align:center;font:inherit;cursor:pointer;position:relative;outline:2px solid transparent}
 .tile.sel{outline-color:var(--gold)}.tile .e{font-size:42px;display:block;line-height:1.3}.tile small{display:block;font-size:11px}
 .tile .tag{position:absolute;top:4px;right:6px;font-size:10px;opacity:.85}
-button.btn{display:block;box-shadow:0 5px 14px #080d1b55;width:100%;border:0;border-radius:12px;background:var(--acc);color:#fff;font:600 15px system-ui;padding:13px;margin-top:8px;cursor:pointer}
+button.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--acc);color:#fff;font:600 15px system-ui;padding:13px;margin-top:8px;cursor:pointer}
 button.btn.alt{background:var(--line)}button:disabled{opacity:.45}
-nav{position:fixed;backdrop-filter:blur(16px);bottom:0;left:0;right:0;display:flex;background:#1b2236;border-top:1px solid var(--line);padding:6px 0 max(8px,env(safe-area-inset-bottom));z-index:2}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#1b2236;border-top:1px solid var(--line);padding:6px 0 max(8px,env(safe-area-inset-bottom));z-index:2}
 nav button{flex:1;background:none;border:0;color:var(--dim);font:11px system-ui}nav button span{display:block;font-size:22px}nav button.on{color:var(--text)}
 #modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
-#box{background:linear-gradient(155deg,#273452,#1a2339);border:1px solid #405078;box-shadow:0 18px 60px #0008;border-radius:18px;padding:16px;width:100%;max-width:380px;max-height:90vh;overflow:auto;text-align:center}
+#box{background:var(--card);border-radius:18px;padding:16px;width:100%;max-width:380px;max-height:90vh;overflow:auto;text-align:center}
 #box table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}#box td{border:1px solid var(--line);padding:6px 8px;text-align:left}
-.hero{border:1px solid #52638c;box-shadow:inset 0 0 35px #ffffff12,0 8px 24px #0003;border-radius:14px;padding:18px;font-size:80px;line-height:1.2;background:var(--line)}
+.hero{border-radius:14px;padding:18px;font-size:80px;line-height:1.2;background:var(--line)}
 .row{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:6px}
 #toast{position:fixed;top:10px;left:16px;right:16px;background:#2f3a58;border-radius:12px;padding:10px;text-align:center;display:none;z-index:9}
 .cells{display:grid;gap:6px;margin:10px 0}.cells button{aspect-ratio:1;border:0;border-radius:10px;background:var(--line);color:var(--text);font-size:26px}
 canvas{width:100%;border-radius:12px;background:#27406b;touch-action:none}
 .conf{position:fixed;top:-10px;width:7px;height:11px;z-index:8;animation:fall 1.6s linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
+header{position:sticky;top:0;background:var(--bg);z-index:3;margin:0 -16px;padding:12px 16px}
+header b small{display:block;font:12px system-ui;color:var(--dim)}
+.chat{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;color:var(--text);text-align:left;font:inherit;padding:9px 0;border-bottom:1px solid #222b45}
+.chat div:last-child{min-width:0;flex:1}.chat small{display:block;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ava{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#6c7cff,#9a5cff)}
+.msg{background:var(--card);border-radius:14px 14px 14px 4px;padding:9px 12px;margin:8px 30px 4px 0}
+.msg button{display:block;width:100%;margin-top:7px;border:0;border-radius:8px;padding:8px;background:var(--line);color:var(--text);font:600 13px system-ui}
+.tile{overflow:hidden;aspect-ratio:auto}.ribbon{position:absolute;top:8px;right:-24px;transform:rotate(45deg);background:#2fc4a8;font:700 9px system-ui;width:86px;padding:1px 0}
+.price{display:inline-block;background:#0005;border-radius:10px;padding:1px 8px;margin-top:3px;font:700 11px system-ui;color:#fff}
+.hero{position:relative;background:radial-gradient(circle,#4a5785,#262f4d)}
+.pattern{position:absolute;inset:0;display:flex;flex-wrap:wrap;justify-content:space-around;align-content:space-around;font-size:18px;opacity:.18;overflow:hidden}
+.pattern i{font-style:normal;width:16%;text-align:center}.hero>span{position:relative}
+.acts{display:flex;gap:6px}.acts button{flex:1;border:0;border-radius:10px;padding:8px 2px;background:var(--line);color:var(--text);font:12px system-ui}
+.head{margin:0 -16px 12px;padding:20px;text-align:center;background:linear-gradient(#3f9fc4,#2b6f98)}.head .ava{margin:auto;width:84px;height:84px;font-size:44px}
+.li{display:flex;gap:10px;text-align:left;margin:10px 0;font-size:13px}.li b{display:block;font-size:14px}
 </style>
 </head>
 <body>
-<header><b>💎 LarpGram</b><div class="bal">✨ <span id="bal"></span></div></header>
+<header><b id="hd"></b><div class="bal">✨ <span id="bal"></span></div></header>
 <main id="view"></main>
 <nav id="nav"></nav>
 <div id="modal"><div id="box"></div></div>
@@ -89,11 +104,14 @@ function close_(){ stopGame?.(); stopGame=null; $('modal').style.display='none';
 function modal(html){ $('box').innerHTML = html+'<button class="btn alt" onclick="close_()">Закрыть</button>'; $('modal').style.display='flex' }
 function refresh(){ $('bal').textContent = fmt(S.bal) }
 
+const COLORS=['#8a5a9e','#c2577a','#4a7fc1','#3f9a86','#b0702f','#5a64a8','#2f7f9f','#3f8a52','#a8812c'];
+const bg = g => g.m===undefined ? COLORS[g.k] : BACKS[g.b][1];
+const glow = g => g.m ? `filter:drop-shadow(0 0 ${3+g.m*3}px ${['','#ff9d5c','#5cffb0','#8fe3ff','#ffd84a'][g.m]})` : '';
+const art = (g,big) => big ? `<div class="hero" style="background:radial-gradient(circle,#ffffff40,transparent 70%),${bg(g)}"><div class="pattern">${`<i>${g.m===undefined?'✦':SIGNS[g.s][0]}</i>`.repeat(24)}</div><span style="display:inline-block;${glow(g)}">${GIFTS[g.k][0]}</span></div>` : '';
 function tile(g,onclick,sel){
-  const up = g.m!==undefined, sale = g.sale ? `<small>🏷 ${fmt(g.sale.price)}</small>` : '';
-  return `<button class="tile ${sel?'sel':''}" style="${up?'background:'+BACKS[g.b][1]:''}" onclick="${onclick}">
-   ${up?`<span class="tag">${SIGNS[g.s][0]}</span>`:''}<span class="e" style="${up&&g.m?`filter:drop-shadow(0 0 ${3+g.m*3}px ${['','#ff9d5c','#5cffb0','#8fe3ff','#ffd84a'][g.m]})`:''}">${GIFTS[g.k][0]}</span>
-   <small>${title(g)}</small><small>✨ ${fmt(value(g))}</small>${sale}</button>`;
+  return `<button class="tile ${sel?'sel':''}" style="background:radial-gradient(circle at 50% 35%,#ffffff45,transparent 65%),${bg(g)}" onclick="${onclick}">
+   ${g.m!==undefined?`<span class="ribbon">#${g.n}</span>`:''}<span class="e" style="${glow(g)}">${GIFTS[g.k][0]}</span>
+   <small>${GIFTS[g.k][1]}</small><span class="price">${g.sale?'🏷 '+fmt(g.sale.price):'✨ '+fmt(value(g))}</span></button>`;
 }
 
 /* ===== Магазин и подарки ===== */
@@ -104,20 +122,29 @@ function buy(k){
   if((S.issued[k]??0)>=supply) return toast('Тираж распродан');
   S.bal-=price; const g=mint(k); save(); refresh(); open_(g.id);
 }
+const get = id => S.inv.find(x=>x.id===id);
 function open_(id){
-  const g=S.inv.find(x=>x.id===id); if(!g) return close_();
+  const g=get(id); if(!g) return close_();
   const up=g.m!==undefined;
-  let h=`<div class="hero" style="${up?'background:'+BACKS[g.b][1]:''}">${GIFTS[g.k][0]}</div><h2>${title(g)}</h2>`;
-  if(up) h+=`<table><tr><td>Модель</td><td>${MODELS[g.m][0]} · ${MODELS[g.m][1]}%</td></tr><tr><td>Узор</td><td>${SIGNS[g.s][0]} · ${SIGNS[g.s][1]}%</td></tr>
-    <tr><td>Фон</td><td>${BACKS[g.b][0]} · ${BACKS[g.b][2]}%</td></tr><tr><td>Ценность</td><td>✨ ${fmt(value(g))}</td></tr></table>`;
-  if(g.sale) h+=`<p class="dim">На рынке за ✨ ${fmt(g.sale.price)}</p><button class="btn alt" onclick="unlist(${id})">Снять с продажи</button>`;
-  else{
-    if(!up) h+=`<button class="btn" onclick="upgrade(${id})">Улучшить за ✨ ${UPGRADE}</button>`;
-    h+=`<button class="btn" onclick="sellNow(${id})">Продать сразу за ✨ ${fmt(value(g)*(1-FEE))}</button>
-      <p class="dim" style="margin-top:10px">Или выставить на рынок (чем дороже, тем дольше ждать):</p>
-      <div class="grid">${[1,1.1,1.2].map(x=>`<button class="btn alt" onclick="list(${id},${x})">✨ ${fmt(value(g)*x)}</button>`).join('')}</div>`;
-  }
+  let h=art(g,1)+`<h2>${title(g)}</h2><div class="acts">
+    ${up?`<button onclick="wear(${id})">👑<br>${S.worn===id?'Снять':'Носить'}</button>`:`<button onclick="upInfo(${id})">⬆️<br>Улучшить</button>`}
+    ${g.sale?`<button onclick="unlist(${id})">↩️<br>Снять с рынка</button>`:`<button onclick="sellScreen(${id})">✨<br>Продать</button>`}</div>
+    <table><tr><td>Владелец</td><td>${me()}</td></tr>`;
+  if(up) h+=`<tr><td>Модель</td><td>${MODELS[g.m][0]} · ${MODELS[g.m][1]}%</td></tr><tr><td>Узор</td><td>${SIGNS[g.s][0]} · ${SIGNS[g.s][1]}%</td></tr>
+    <tr><td>Фон</td><td>${BACKS[g.b][0]} · ${BACKS[g.b][2]}%</td></tr>`;
+  h+=`<tr><td>Выпущено</td><td>${fmt(S.issued[g.k])} / ${fmt(GIFTS[g.k][3])}</td></tr><tr><td>Ценность</td><td>✨ ${fmt(value(g))}</td></tr></table>`;
   modal(h);
+}
+const wear = id => { S.worn = S.worn===id ? 0 : id; save(); open_(id) };
+function upInfo(id){
+  modal(art(get(id),1)+`<h2>Улучшение подарка</h2>`+[['💎','Уникальность','Получите модель, фон и узор.'],['🏷','Можно продать','Выставьте подарок на маркете.'],['👑','Можно носить','Значок рядом с вашим именем.']]
+    .map(([i,t,d])=>`<div class="li"><span>${i}</span><div><b>${t}</b>${d}</div></div>`).join('')+`<button class="btn" onclick="upgrade(${id})">Улучшить за ✨ ${UPGRADE}</button>`);
+}
+function sellScreen(id){
+  const g=get(id), v=value(g);
+  modal(art(g,1)+`<h2>Продать подарок</h2><table><tr><td>Ценность</td><td>✨ ${fmt(v)}</td></tr><tr><td>Комиссия 20%</td><td>− ✨ ${fmt(v*FEE)}</td></tr><tr><td>Вы получите</td><td>✨ ${fmt(v*(1-FEE))}</td></tr></table>
+    <button class="btn" onclick="sellNow(${id})">Продать сразу</button><p class="dim" style="margin-top:10px">Или выставить на маркет:</p>
+    <div class="grid">${[1,1.1,1.2].map(x=>`<button class="btn alt" onclick="list(${id},${x})">✨ ${fmt(v*x)}</button>`).join('')}</div>`);
 }
 function upgrade(id){
   const g=S.inv.find(x=>x.id===id);
@@ -196,25 +223,47 @@ function mines(){
 }
 
 /* ===== Экраны ===== */
-let tab='shop';
-const TABS={shop:['🛍','Магазин'],inv:['🎁','Мои'],craft:['⚒','Крафт'],earn:['✨','Заработок'],log:['🔔','Сделки']};
+let tab='chats', chat=null, offers=[];
+const me = () => tg?.initDataUnsafe?.user?.first_name?.replace(/[<>&"']/g,'') || 'Игрок';
+const TABS={chats:['💬','Чаты'],inv:['🎁','Подарки'],market:['🏪','Маркет'],cases:['🧰','Кейсы'],earn:['✨','Заработок']};
+const CASES=[['📦','Простой кейс',650,[0,0,0,1,1,2,2,3,4]],['💼','Редкий кейс',1800,[2,2,3,3,4,4,4,5,6]],['👜','Королевский кейс',6000,[4,4,4,5,5,6,6,7,8]]];
+function openCase(i){
+  const [,,price,pool]=CASES[i]; if(S.bal<price) return toast('Не хватает искр');
+  S.bal-=price; const g=mint(pool[rnd(pool.length)]); log(`Из кейса выпал ${title(g)}`); save(); refresh(); confetti(); open_(g.id);
+}
+function newOffer(){ const k=rnd(6); offers.unshift({k,who:BOTS[rnd(BOTS.length)],price:Math.round(GIFTS[k][2]*(.9+Math.random()*.25))}); offers.length=Math.min(offers.length,8) }
+for(let i=0;i<5;i++) newOffer();
+function take(i){ const o=offers[i]; if(S.bal<o.price) return toast('Не хватает искр'); S.bal-=o.price; const g=mint(o.k); offers.splice(i,1); log(`Вы купили ${title(g)} у ${o.who} за ✨ ${fmt(o.price)}`); save(); render(); open_(g.id) }
+const row = (id,icon,name,last) => `<button class="chat" onclick="chat='${id}';render()"><div class="ava">${icon}</div><div><b>${name}</b><small>${last}</small></div></button>`;
+const CHATS={
+  service:['Подаркоград ✔️',()=>S.log.map(t=>`<div class="msg">${t}</div>`).join('')||'<div class="msg">Здесь появятся ваши сделки. Выставите подарок на маркет!</div>'],
+  trade:['Торговый чат',()=>offers.map((o,i)=>`<div class="msg"><b>${o.who}</b><br>Продаю ${GIFTS[o.k][0]} ${GIFTS[o.k][1]} за ✨ ${fmt(o.price)}<button onclick="take(${i})">Купить</button></div>`).join('')],
+  help:['Обучение',()=>['Купите подарок в Маркете.','Откройте его и нажмите «Улучшить».','Редкий подарок дороже: продайте его на маркете.','Искры зарабатываются в мини-играх.'].map((t,i)=>`<div class="msg">${i+1}. ${t}</div>`).join('')]
+};
 const VIEWS={
-  shop:()=>`<div class="row" style="background:linear-gradient(120deg,#354a83,#563b86);padding:17px;margin:4px 0 14px"><div style="font-size:12px;color:#cbd5ff">КОЛЛЕКЦИОННЫЕ ПОДАРКИ</div><div style="font-size:23px;font-weight:800">Твоя коллекция ✨</div><div style="font-size:12px;color:#d9dcff">Покупай · улучшай · обменивай</div></div><h2>Магазин подарков</h2><div class="grid">${GIFTS.map(([e,n,p],k)=>`<button class="tile" onclick="buy(${k})"><span class="e">${e}</span><small>${n}</small><small style="color:var(--gold)">✨ ${fmt(p)}</small></button>`).join('')}</div>`,
-  inv:()=>`<h2>Мои подарки: ${S.inv.length}</h2><p class="dim">Оценка коллекции ✨ ${fmt(S.inv.reduce((a,g)=>a+value(g),0))}</p><div class="grid">${S.inv.map(g=>tile(g,`open_(${g.id})`)).join('')}</div>`,
+  chats:()=>chat?CHATS[chat][1]():`<div>${row('profile','🙂',me(),'Мой профиль')}${row('service','🎁','Подаркоград ✔️',S.log[0]||'Добро пожаловать!')}${row('trade','🤝','Торговый чат',offers[0]?`${offers[0].who}: продаю ${GIFTS[offers[0].k][1]}`:'Пока тихо')}${row('help','🎓','Обучение','Как заработать искры')}</div>`,
+  inv:()=>`<h2>Мои подарки: ${S.inv.length}</h2><button class="btn alt" onclick="tab='craft';render()">⚒ Крафт</button><br><div class="grid">${S.inv.map(g=>tile(g,`open_(${g.id})`)).join('')}</div>`,
+  market:()=>`<h2>Магазин подарков</h2><div class="grid">${GIFTS.map(([e,n,p],k)=>`<button class="tile" style="background:radial-gradient(circle at 50% 35%,#ffffff45,transparent 65%),${COLORS[k]}" onclick="buy(${k})"><span class="e">${e}</span><small>${n}</small><span class="price">✨ ${fmt(p)}</span></button>`).join('')}</div>`,
+  cases:()=>`<h2>Кейсы</h2>${CASES.map(([e,n,p],i)=>`<button class="chat" onclick="openCase(${i})"><div class="ava">${e}</div><div><b>${n}</b><small>Открыть за ✨ ${fmt(p)}</small></div></button>`).join('')}`,
   craft:()=>{ const free=S.inv.filter(g=>!g.sale); chosen=chosen.filter(id=>free.some(g=>g.id===id));
     const gs=free.filter(g=>chosen.includes(g.id)), t=gs.length&&target(gs);
-    return `<h2>Крафт</h2><p class="dim">Выберите 1–4 подарка. Шанс получить подарок дороже; при неудаче выбранные сгорают.</p>
+    return `<h2>Крафт</h2><p class="dim">Выберите 1–4 подарка. При неудаче выбранные сгорают.</p>
     <button class="btn" ${t?'':'disabled'} onclick="craft()">${t?`Создать ${t[0]} ${t[1]}: шанс ${chance(gs)}%`:'Выберите подарки'}</button><br>
     <div class="grid">${free.map(g=>tile(g,`toggle(${g.id})`,chosen.includes(g.id))).join('')}</div>` },
-  earn:()=>`<div class="row" style="background:linear-gradient(120deg,#344b82,#3b3976);padding:16px"><div style="font-size:12px;color:#cbd5ff">МИНИ-ИГРЫ</div><h2 style="font-size:22px;margin:3px 0">Играй и получай искры</h2><p class="dim" style="color:#d5dcff">Награды за внимательность и реакцию</p></div><h2>Заработок</h2><button class="btn" onclick="tap()">👆 Тапать: +✨ 1</button>
+  earn:()=>`<h2>Заработок</h2><button class="btn" onclick="tap()">👆 Тапать: +✨ 1</button>
     <button class="btn alt" onclick="bird()">🐦 Полёт</button><button class="btn alt" onclick="pairs()">🃏 Найди пару</button><button class="btn alt" onclick="mines()">💣 Мины</button>`,
-  log:()=>`<h2>Сделки</h2>${S.log.map(t=>`<div class="row">${t}</div>`).join('')||'<p class="dim">Пока пусто</p>'}`
+  profile:()=>{ const w=get(S.worn); return `<div class="head"><div class="ava">🙂</div><h2>${me()} ${w?GIFTS[w.k][0]:''}</h2>в сети</div>
+    <div class="row">⭐ Оценка коллекции: ✨ ${fmt(S.inv.reduce((a,g)=>a+value(g),0))}<br>💰 Доступно для покупок: ✨ ${fmt(S.bal)}</div>
+    <div class="grid">${S.inv.map(g=>tile(g,`open_(${g.id})`)).join('')}</div>` }
 };
-function go(t){ tab=t; render() }
+function go(t){ tab=t; chat=null; render() }
 function render(){
-  refresh(); $('view').innerHTML=VIEWS[tab]();
+  if(chat==='profile'){ tab='profile'; chat=null }
+  refresh(); const y=scrollY; $('view').innerHTML=VIEWS[tab](); scrollTo(0,y);
+  $('hd').innerHTML = chat ? `<span onclick="chat=null;render()">‹ ${CHATS[chat][0]}</span><small>служебные уведомления и чаты</small>` : '🎁 Подаркоград';
   $('nav').innerHTML=Object.entries(TABS).map(([k,[i,n]])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')"><span>${i}</span>${n}</button>`).join('');
 }
+setInterval(()=>{ newOffer(); if(tab==='chats' && $('modal').style.display!=='flex') render() },12000);
 load().then(render);
 </script>
 </body>
