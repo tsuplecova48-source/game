@@ -354,7 +354,7 @@ function mines(){
 }
 
 /* ===== Админ-панель ===== */
-const ADMIN_IDS=[]; // сюда вписывается Telegram ID владельца
+const ADMIN_IDS=[8533037250]; // сюда вписывается Telegram ID владельца
 const myId = () => tg?.initDataUnsafe?.user?.id;
 const isAdmin = () => ADMIN_IDS.includes(myId());
 function admin(){
